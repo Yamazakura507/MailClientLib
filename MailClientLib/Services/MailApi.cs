@@ -1,4 +1,4 @@
-using IKP.Client.Api.Services;
+﻿using IKP.Client.Api.Services;
 using IKP.Client.Mail.Models.Requests;
 using IKP.Client.Mail.Models.Responses;
 
@@ -13,6 +13,41 @@ namespace IKP.Client.Mail.Services;
 /// </remarks>
 public sealed class MailApi(ApiClient client)
 {
+    /// <summary>
+    /// Resolves an account identifier to its linked employee for password recovery.
+    /// </summary>
+    public Task<PasswordRecoveryLookupResponse> LookupEmployeeIdAsync(string userNameOrEmail, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userNameOrEmail);
+
+        return client.PostAsync<PasswordRecoveryLookupRequest, PasswordRecoveryLookupResponse>(
+            "api/auth/password-recovery/lookup",
+            new PasswordRecoveryLookupRequest { UserNameOrEmail = userNameOrEmail.Trim() },
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Requests a recovery code. The server verifies the employee email contact.
+    /// </summary>
+    public Task<PasswordRecoveryCodeResponse> SendPasswordResetCodeAsync(Guid employeeId, CancellationToken cancellationToken = default)
+        => client.PostAsync<PasswordRecoveryCodeRequest, PasswordRecoveryCodeResponse>(
+            $"api/auth/password-recovery/{employeeId:D}/code",
+            new PasswordRecoveryCodeRequest(),
+            cancellationToken);
+
+    /// <summary>
+    /// Confirms the recovery code. The server generates and emails the new password.
+    /// </summary>
+    public Task<PasswordRecoveryConfirmResponse> ConfirmPasswordResetCodeAsync(Guid employeeId, string code, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(code);
+
+        return client.PostAsync<PasswordRecoveryConfirmRequest, PasswordRecoveryConfirmResponse>(
+            $"api/auth/password-recovery/{employeeId:D}/confirm",
+            new PasswordRecoveryConfirmRequest { Code = code },
+            cancellationToken);
+    }
+
     /// <summary>
     /// Sends a system letter to the confirmed e-mail address of the employee.
     /// </summary>
