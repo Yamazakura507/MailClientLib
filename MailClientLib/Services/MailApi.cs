@@ -29,10 +29,13 @@ public sealed class MailApi(ApiClient client)
     /// <summary>
     /// Requests a recovery code. The server verifies the employee email contact.
     /// </summary>
-    public Task<PasswordRecoveryCodeResponse> SendPasswordResetCodeAsync(Guid employeeId, CancellationToken cancellationToken = default)
+    public Task<PasswordRecoveryCodeResponse> SendPasswordResetCodeAsync(
+        Guid employeeId,
+        string languageCode = "ru",
+        CancellationToken cancellationToken = default)
         => client.PostAsync<PasswordRecoveryCodeRequest, PasswordRecoveryCodeResponse>(
             $"api/auth/password-recovery/{employeeId:D}/code",
-            new PasswordRecoveryCodeRequest(),
+            new PasswordRecoveryCodeRequest { LanguageCode = NormalizeLanguage(languageCode) },
             cancellationToken);
 
     /// <summary>
@@ -44,7 +47,24 @@ public sealed class MailApi(ApiClient client)
 
         return client.PostAsync<PasswordRecoveryConfirmRequest, PasswordRecoveryConfirmResponse>(
             $"api/auth/password-recovery/{employeeId:D}/confirm",
-            new PasswordRecoveryConfirmRequest { Code = code },
+            new PasswordRecoveryConfirmRequest { Code = code, LanguageCode = "ru" },
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Confirms a recovery code and sends the new password using the selected language.
+    /// </summary>
+    public Task<PasswordRecoveryConfirmResponse> ConfirmPasswordResetCodeAsync(
+        Guid employeeId,
+        string code,
+        string languageCode,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(code);
+
+        return client.PostAsync<PasswordRecoveryConfirmRequest, PasswordRecoveryConfirmResponse>(
+            $"api/auth/password-recovery/{employeeId:D}/confirm",
+            new PasswordRecoveryConfirmRequest { Code = code, LanguageCode = NormalizeLanguage(languageCode) },
             cancellationToken);
     }
 
@@ -67,4 +87,7 @@ public sealed class MailApi(ApiClient client)
     /// <returns>The result of the sending.</returns>
     public Task<EmployeeMessageResult> SendAsEmployeeAsync(Guid employeeId, SendAsEmployeeRequest request, CancellationToken cancellationToken = default)
         => client.PostAsync<SendAsEmployeeRequest, EmployeeMessageResult>($"api/hr/employees/{employeeId:D}/messages/as-employee", request, cancellationToken);
+
+    private static string NormalizeLanguage(string? languageCode)
+        => languageCode?.Equals("en", StringComparison.OrdinalIgnoreCase) == true ? "en" : "ru";
 }

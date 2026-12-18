@@ -9,4 +9,9 @@ public sealed class PasswordRecoveryConfirmRequest
     /// Gets or sets the code received by email.
     /// </summary>
     public string Code { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the language selected on the password-recovery page.
+    /// </summary>
+    public string LanguageCode { get; set; } = "ru";
 }

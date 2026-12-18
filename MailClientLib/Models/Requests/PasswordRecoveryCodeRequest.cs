@@ -5,4 +5,8 @@
 /// </summary>
 public sealed class PasswordRecoveryCodeRequest
 {
+    /// <summary>
+    /// Gets or sets the language selected on the password-recovery page.
+    /// </summary>
+    public string LanguageCode { get; set; } = "ru";
 }
