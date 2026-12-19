@@ -1,4 +1,4 @@
-﻿using IKP.Client.Api.Services;
+using IKP.Client.Api.Services;
 using IKP.Client.Mail.Models.Requests;
 using IKP.Client.Mail.Models.Responses;
 
@@ -88,6 +88,39 @@ public sealed class MailApi(ApiClient client)
     public Task<EmployeeMessageResult> SendAsEmployeeAsync(Guid employeeId, SendAsEmployeeRequest request, CancellationToken cancellationToken = default)
         => client.PostAsync<SendAsEmployeeRequest, EmployeeMessageResult>($"api/hr/employees/{employeeId:D}/messages/as-employee", request, cancellationToken);
 
+
+    /// <summary>
+    /// Verifies a recovery code for the signed-in employee without generating or emailing a password.
+    /// </summary>
+    public Task VerifyAuthenticatedPasswordChangeCodeAsync(
+        Guid employeeId,
+        string code,
+        string languageCode = "ru",
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(code);
+        return client.PostAsync(
+            $"api/auth/password-recovery/{employeeId:D}/verify",
+            new PasswordRecoveryConfirmRequest { Code = code.Trim(), LanguageCode = NormalizeLanguage(languageCode) },
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Sets the password chosen by the signed-in user after a recovery code was verified.
+    /// </summary>
+    public Task SetPasswordAfterAuthenticatedCodeAsync(
+        Guid employeeId,
+        string newPassword,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(newPassword);
+        return client.PostAsync(
+            $"api/auth/password-recovery/{employeeId:D}/set-password",
+            new PasswordRecoverySetPasswordRequest { NewPassword = newPassword },
+            cancellationToken);
+    }
+
     private static string NormalizeLanguage(string? languageCode)
         => languageCode?.Equals("en", StringComparison.OrdinalIgnoreCase) == true ? "en" : "ru";
 }
+
