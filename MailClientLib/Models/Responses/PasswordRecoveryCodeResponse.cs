@@ -16,7 +16,7 @@ public sealed class PasswordRecoveryCodeResponse
     public int ResendCooldownSeconds { get; set; }
 
     /// <summary>
-    /// Gets the number of digits in the code.
+    /// Gets the number of characters in the code.
     /// </summary>
     public int CodeLength { get; set; }
 }
